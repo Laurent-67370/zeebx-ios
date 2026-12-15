@@ -22,3 +22,8 @@ zeebx = { path = "../..", default-features = false, features = ["audio", "soundf
 # The settings screen, the library and the save state slots cross to Swift as JSON: it is what
 # `Codable` reads without a line of glue per field. Already in the tree through the core.
 serde_json = "1.0.151"
+
+[features]
+# The measurement build: where each second of play goes, in `Documents/zeebx-perf.csv` and over
+# the game. See `src/perf_report.rs`.
+perf = ["zeebx/perf"]

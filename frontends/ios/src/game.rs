@@ -58,6 +58,9 @@ impl App {
             Some(id) => save_slots::list(&self.states_root, id),
             None => std::array::from_fn(|_| None),
         };
+        if let Some(report) = self.perf.as_mut() {
+            report.opened(&session);
+        }
         self.session = Some(session);
         self.open_path = Some(path.to_path_buf());
         self.forget_session_state();
@@ -139,8 +142,26 @@ impl App {
     }
 
     /// One turn of the loop: delivers the input, advances the game by the real time that has
-    /// passed and publishes the frame.
+    /// passed and publishes the frame. In a `perf` build, also feeds the measurement report.
     pub(crate) fn step(&mut self) -> i32 {
+        let started = Instant::now();
+        let result = self.turn();
+        let still = self.menu || self.paused || self.rewind.rewinding();
+        if let Some(report) = self.perf.as_mut() {
+            match self.session.as_ref() {
+                Some(session) if !still && matches!(result, FRAME | AHEAD | RUNNING) => {
+                    report.turn(session, started.elapsed());
+                    if !report.screen.is_empty() {
+                        self.debug_line = c_text(&report.screen);
+                    }
+                }
+                _ => report.still(),
+            }
+        }
+        result
+    }
+
+    fn turn(&mut self) -> i32 {
         let Some(session) = self.session.as_mut() else {
             return NO_SESSION;
         };
@@ -277,6 +298,7 @@ impl App {
         self.width = screen.width();
         self.height = screen.height();
         self.frame.clear();
+        let _frontend = zeebx::perf::scope(zeebx::perf::Category::Frontend);
         bgra_from_rgb565(screen.pixels(), &mut self.frame);
         self.frame_serial = self.frame_serial.wrapping_add(1);
     }

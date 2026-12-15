@@ -24,6 +24,7 @@ mod controller;
 mod editor;
 mod game;
 mod overlay;
+mod perf_report;
 mod settings_page;
 
 use std::ffi::{CStr, CString, c_char};
@@ -198,6 +199,8 @@ pub struct App {
     /// The debug panel's line, when it is turned on.
     debug_line: CString,
     error: CString,
+    /// The measurement report, in a build with the `perf` feature. See [`perf_report`].
+    perf: Option<perf_report::PerfReport>,
 }
 
 impl App {
@@ -263,6 +266,7 @@ impl App {
             elements_serial: 0,
             indicator: CString::default(),
             debug_line: CString::default(),
+            perf: zeebx::perf::ENABLED.then(|| perf_report::PerfReport::new(documents)),
             error: CString::default(),
         };
         if let Some(text) = dir_error {

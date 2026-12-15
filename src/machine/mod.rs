@@ -3690,7 +3690,11 @@ impl<C: CpuBackend> Machine<C> {
                 self.note_interrupted_segment(pc);
                 return Ok(Outcome::Budget);
             }
-            match self.cpu.run(pc, slice)? {
+            let stop = {
+                let _arm = crate::perf::scope(crate::perf::Category::Arm);
+                self.cpu.run(pc, slice)?
+            };
+            match stop {
                 StopReason::ApiCall { addr }
                     if self.calls_total - calls_at_start >= MAX_CALLS =>
                 {
@@ -3821,6 +3825,7 @@ impl<C: CpuBackend> Machine<C> {
 
     /// Serves a call. `None` means "not implemented yet".
     fn dispatch(&mut self, addr: u32) -> Result<Option<u32>, CpuError> {
+        let _api = crate::perf::scope(crate::perf::Category::Api);
         let Some((iface, slot)) = aee::decode(addr) else {
             return Ok(None);
         };

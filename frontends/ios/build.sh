@@ -58,7 +58,9 @@ build_lib() {
   fi
   export SDKROOT="$(xcrun --sdk "$sdk" --show-sdk-path)"
   cd "$ROOT"
-  "$cargo" build --release --locked -p zeebx-ios --target "$target"
+  # `ZEEBX_IOS_FEATURES=perf` builds the measurement version (see `src/perf_report.rs`).
+  "$cargo" build --release --locked -p zeebx-ios --target "$target" \
+    ${ZEEBX_IOS_FEATURES:+--features "$ZEEBX_IOS_FEATURES"}
   echo "$ROOT/target/${target}/release/libzeebx_ios.a"
 }
 

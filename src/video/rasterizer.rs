@@ -2185,6 +2185,7 @@ impl GlState {
     }
 
     pub fn clear(&mut self, mask: u32) {
+        let _raster = crate::perf::scope(crate::perf::Category::Raster);
         // Clearing is an operation on the frame and takes its place in the order like any draw:
         // what came before must be painted, otherwise it would erase what doesn't exist yet.
         self.flush();
@@ -2622,6 +2623,7 @@ impl GlState {
         if self.pending.jobs.is_empty() {
             return;
         }
+        let _raster = crate::perf::scope(crate::perf::Category::Raster);
         self.dirty = true;
         // Splitting the fields lets us read the textures and write to the frame at the same time.
         let Self {
@@ -2766,6 +2768,7 @@ impl GlState {
     /// up to over four hundred thousand integer divisions per call, and they cost more than the
     /// conversion.
     pub fn frame_rgb565(&mut self, width: usize, height: usize, out: &mut Vec<u8>) {
+        let _raster = crate::perf::scope(crate::perf::Category::Raster);
         self.flush();
         // Frame identical to what is already in `out`: nothing to reconvert. See
         // [`GlState::dirty`].
@@ -2800,6 +2803,7 @@ impl GlState {
 
     /// Same frame as the byte export, but without the RGB565 -> bytes -> RGB565 round trip.
     pub fn frame_rgb565_words(&mut self, width: usize, height: usize, out: &mut Vec<u16>) {
+        let _raster = crate::perf::scope(crate::perf::Category::Raster);
         self.flush();
         if !self.dirty && out.len() == width * height {
             return;

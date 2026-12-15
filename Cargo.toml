@@ -58,6 +58,8 @@ desktop = [
 # is only the binding to the API, and the context is provided by the caller. It is what the
 # Libretro core needs: it receives the context from the frontend and can't create its own.
 gl = []
+# Where the time goes, per category (ARM, BREW, fill, frontend). Off by default: see `src/perf.rs`.
+perf = []
 # Sound output through the host's sound card, with `cpal`.
 #
 # **Separate from `desktop` on purpose.** `cpal` isn't interface: on Android it talks to

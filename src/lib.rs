@@ -12,6 +12,7 @@ pub mod machine;
 pub mod bridge;
 pub mod net;
 pub mod logging;
+pub mod perf;
 pub mod session;
 pub mod storage;
 pub mod ui;
