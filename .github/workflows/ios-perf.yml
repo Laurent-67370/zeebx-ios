@@ -1,0 +1,71 @@
+# The measurement build of the iOS app (step 0): the same app, with `--features perf`.
+#
+# Every push to `main` builds the device IPA (unsigned, for AltStore/SideStore) and the simulator
+# app, and publishes both as a GitHub release, so a tester can download them without Actions
+# access. See PERF-TEST.md.
+
+name: ios-perf
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-perf-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  app:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      ZEEBX_IOS_FEATURES: perf
+      ZEEBX_PERF_BUILD: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ios-perf
+
+      - name: Simulator
+        run: frontends/ios/build.sh --app
+
+      - name: Device
+        run: frontends/ios/build.sh --app-device
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          frontends/ios/build.sh --package
+          cd frontends/ios/build
+          mv zeebx-ios.zip zeebx-ios-perf.zip
+          mv zeebx-ios-simulator.zip zeebx-ios-perf-simulator.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zeebx-ios-perf
+          path: frontends/ios/build/zeebx-ios-perf*.zip
+          if-no-files-found: error
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="perf-${GITHUB_RUN_NUMBER}"
+          short="${GITHUB_SHA::7}"
+          gh release create "$tag" \
+            frontends/ios/build/zeebx-ios-perf.zip \
+            frontends/ios/build/zeebx-ios-perf-simulator.zip \
+            --title "iOS measurement build ${GITHUB_RUN_NUMBER} (${short})" \
+            --notes "Measurement build of commit ${short}. How to test: see PERF-TEST.md." \
+            --prerelease
