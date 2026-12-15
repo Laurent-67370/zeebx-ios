@@ -50,12 +50,8 @@ jobs:
           mv zeebx-ios.zip zeebx-ios-perf.zip
           mv zeebx-ios-simulator.zip zeebx-ios-perf-simulator.zip
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: zeebx-ios-perf
-          path: frontends/ios/build/zeebx-ios-perf*.zip
-          if-no-files-found: error
-
+      # No upload-artifact: the release below carries the files, and artifacts count against the
+      # account's storage quota.
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
