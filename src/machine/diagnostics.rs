@@ -31,6 +31,12 @@ impl<C: CpuBackend> Machine<C> {
         &self.trace
     }
 
+    /// Hands over the recorded calls and starts an empty trace: for a reader that copies the trace
+    /// as it grows, and would lose its place once the window is full and drops the oldest lines.
+    pub fn take_trace(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.trace)
+    }
+
     /// Copies a chunk of guest memory, for external inspection.
     ///
     /// It exists for debugging: when the game breaks on a null pointer, what answers "why" is the

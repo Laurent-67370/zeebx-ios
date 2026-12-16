@@ -2043,6 +2043,11 @@ impl Session {
         self.machine.trace()
     }
 
+    /// The logged calls, emptying the trace. See [`crate::machine::Machine::take_trace`].
+    pub fn take_trace(&mut self) -> Vec<String> {
+        self.machine.take_trace()
+    }
+
     /// Changes the 3D internal resolution; it applies from the next frame.
     pub fn set_internal_resolution(&mut self, scale: usize) {
         self.machine.set_internal_resolution(scale);

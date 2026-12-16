@@ -23,6 +23,7 @@
 mod controller;
 mod editor;
 mod game;
+mod input_log;
 mod overlay;
 mod perf_report;
 mod settings_page;
@@ -201,6 +202,8 @@ pub struct App {
     error: CString,
     /// The measurement report, in a build with the `perf` feature. See [`perf_report`].
     perf: Option<perf_report::PerfReport>,
+    /// The controller log, in the same build. See [`input_log`].
+    input_log: Option<input_log::InputLog>,
 }
 
 impl App {
@@ -267,6 +270,7 @@ impl App {
             indicator: CString::default(),
             debug_line: CString::default(),
             perf: zeebx::perf::ENABLED.then(|| perf_report::PerfReport::new(documents)),
+            input_log: zeebx::perf::ENABLED.then(|| input_log::InputLog::new(documents)),
             error: CString::default(),
         };
         if let Some(text) = dir_error {
@@ -824,6 +828,9 @@ pub extern "C" fn zeebx_ios_controller(
         return;
     };
     let connected = connected != 0;
+    if let Some(log) = app.input_log.as_mut() {
+        log.raw(connected, buttons, [left_x, left_y, right_x, right_y]);
+    }
     if connected != app.controller_connected {
         app.controller_connected = connected;
         app.revision = app.revision.wrapping_add(1);

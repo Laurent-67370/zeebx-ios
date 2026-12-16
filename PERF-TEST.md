@@ -50,6 +50,22 @@ Everything is also written to a file: open the **Files** app → *On My iPhone* 
 `zeebx-perf.csv`. Share that file (attach it to an issue, or by email). It contains the device
 model, the iOS version and one line every 2 seconds per game. No personal data.
 
+## Controller log (build 3 and later)
+
+The same build also writes `zeebx-input.txt` next to the CSV. It records, for each game:
+
+- `raw`: what iOS reads from your controller (buttons, and the sticks from -1 to 1);
+- `pad`: what that becomes on the Zeebo controller (axes centered on 128) and the keys sent;
+- `game`: every controller call the game makes (`IHID…`), with its result.
+
+To help with the controller bugs:
+
+1. **Ridge Racer**: open it, wait for the screen where the controller stops working, press a few
+   buttons (A, B, Menu, the D-pad), one at a time, about a second apart.
+2. **Quake**: in game, push the **left stick** up, down, left and right, then the **right stick**
+   the same way, holding each direction for about a second.
+3. Send `zeebx-input.txt` (Files → On My iPhone → Zeebx), and say which controller you use.
+
 ## What happens next
 
 - If `FILL` (plus `BREW`) dominates: the next step is drawing on the GPU on iOS. The core already

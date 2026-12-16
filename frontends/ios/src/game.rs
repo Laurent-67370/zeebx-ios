@@ -61,6 +61,9 @@ impl App {
         if let Some(report) = self.perf.as_mut() {
             report.opened(&session);
         }
+        if let Some(log) = self.input_log.as_mut() {
+            log.opened(&mut session);
+        }
         self.session = Some(session);
         self.open_path = Some(path.to_path_buf());
         self.forget_session_state();
@@ -71,6 +74,9 @@ impl App {
     /// Closes the game. The return points, the turbo and the fast-forward toggle do not carry
     /// over to the next one.
     pub(crate) fn close(&mut self) {
+        if let Some(log) = self.input_log.as_mut() {
+            log.closed();
+        }
         self.session = None;
         self.open_path = None;
         self.state_id = None;
@@ -228,8 +234,12 @@ impl App {
                 }
             }
             session.set_port_pad(0, pad);
-            for (avk, pressed) in input::controller_key_events(&self.previous_pad, &pad) {
+            let keys = input::controller_key_events(&self.previous_pad, &pad);
+            for &(avk, pressed) in &keys {
                 session.set_key(avk, pressed);
+            }
+            if let Some(log) = self.input_log.as_mut() {
+                log.delivered(&pad, &keys);
             }
             self.previous_pad = pad;
             // Player 1's turbo: which buttons pulse comes from here, and when, from the game
@@ -252,6 +262,9 @@ impl App {
                     self.fast_forward.update(fast_forward_held, speed.fast_forward.mode);
                 self.fast_forwarding = fast_forwarding;
                 let step = session.advance(slice, &speed.pace_with(fast_forwarding));
+                if let Some(log) = self.input_log.as_mut() {
+                    log.game_calls(session);
+                }
                 self.rewind.track(session);
                 result = match step {
                     Step::Presented => FRAME,
