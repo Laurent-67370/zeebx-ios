@@ -1,3 +1,58 @@
+# Zeebx — iOS test builds
+
+> **This is not the official Zeebx repository.** It is a test fork of
+> [ZeebxTeam/zeebx-emu](https://github.com/ZeebxTeam/zeebx-emu), made to find out why the iOS
+> version was slower and buggier than the desktop one. Use the official releases for normal play.
+> The original README follows [below](#zeebx).
+
+## Download
+
+Every push to `main` builds the iOS app on GitHub Actions and publishes it in the
+[releases](https://github.com/Laurent-67370/zeebx-ios-perf/releases): `zeebx-ios-perf.zip` holds
+the `.ipa` for AltStore/SideStore, `zeebx-ios-perf-simulator.zip` the Simulator app. The `.ipa`
+has the same bundle identifier as Zeebx and replaces it; ROMs and saves are kept.
+
+How to install, what to test and which logs to send: [PERF-TEST.md](PERF-TEST.md).
+
+## Builds
+
+| Build | What it adds |
+|---|---|
+| [perf-2](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-2) | Time measurement: CPU, BREW calls, drawing, display (`zeebx-perf.csv`) |
+| [perf-3](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-3) | Controller log (`zeebx-input.txt`) |
+| [perf-4](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-4) | Fixes in the ARM interpreter, found by comparing it with Dynarmic |
+| [perf-5](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-5) | Crash log (`zeebx-serial.txt`) |
+
+## What was found
+
+Tested by [ShyTalk1983](https://github.com/Laurent-67370/zeebx-ios-perf/issues/1) on an iPad
+(`iPad17,3`, iOS 27):
+
+- **Speed is fine on that iPad.** Every game tested runs at 100% console speed once in game; the
+  slowdowns are only while levels load. In the heaviest game (Quake), the ARM interpreter takes
+  the most time, about twice as much as drawing the pixels.
+- **The bugs came from the interpreter.** iOS cannot run Dynarmic (no JIT), so it uses Zeebx's
+  own ARM interpreter. Compared instruction by instruction with Dynarmic, it got DSP multiplies,
+  saturating arithmetic and SSAT/USAT wrong and lacked about thirty ARMv6 instructions. Fixed in
+  build 4: **Quake 2** (black level), **Quake** and **Ridge Racer** (controls) now work.
+- **Resident Evil 4** still stops before starting (`Fault { addr: 32, pc: 32 }`). Build 5 logs
+  what leads to it.
+
+The interpreter fixes and the comparison test are proposed upstream in
+[ZeebxTeam/zeebx-emu#154](https://github.com/ZeebxTeam/zeebx-emu/pull/154).
+
+## What differs from upstream
+
+- `src/perf.rs` and its calls, behind the `perf` Cargo feature: off in normal builds, at no cost.
+- `src/cpu/differential.rs`: the interpreter-vs-Dynarmic test, plus the interpreter fixes.
+- `frontends/ios/src/perf_report.rs` and `input_log.rs`: the measurement and controller logs.
+- `.github/workflows/ios-perf.yml`: the iOS build. The other upstream workflows were removed here
+  only, so they do not run for nothing.
+
+Same license as Zeebx: GPL-2.0-or-later.
+
+---
+
 # Zeebx 
 
 🇧🇷 [Leia em português](README.pt-BR.md)
