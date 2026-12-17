@@ -80,7 +80,12 @@ pub struct Interpreter {
     data: [Shortcut; 4],
     /// Which of the data shortcuts to replace on the next miss.
     next_data_shortcut: u8,
+    /// The last branches, a ring. See [`CpuBackend::branch_history`].
+    history: [(u32, u32); HISTORY],
+    history_next: usize,
 }
+
+const HISTORY: usize = 64;
 
 impl Interpreter {
     pub fn new() -> Result<Self, CpuError> {
@@ -95,6 +100,8 @@ impl Interpreter {
             code: Shortcut::empty(),
             data: [Shortcut::empty(); 4],
             next_data_shortcut: 0,
+            history: [(0, 0); HISTORY],
+            history_next: 0,
         })
     }
 
@@ -1862,8 +1869,14 @@ impl CpuBackend for Interpreter {
             if self.instructions >= limit {
                 return Ok(StopReason::Budget);
             }
+            let from = self.r[15] | u32::from(self.thumb());
             match self.step() {
                 Ok(branched) => {
+                    if crate::perf::ENABLED && branched {
+                        self.history[self.history_next % HISTORY] =
+                            (from, self.r[15] | u32::from(self.thumb()));
+                        self.history_next += 1;
+                    }
                     if !branched {
                         let step = if self.thumb() { 2 } else { 4 };
                         self.r[15] = self.r[15].wrapping_add(step);
@@ -1877,6 +1890,13 @@ impl CpuBackend for Interpreter {
 
     fn instructions(&self) -> u64 {
         self.instructions
+    }
+
+    fn branch_history(&self) -> Vec<(u32, u32)> {
+        let n = self.history_next.min(HISTORY);
+        (self.history_next - n..self.history_next)
+            .map(|i| self.history[i % HISTORY])
+            .collect()
     }
 
     fn set_instructions(&mut self, value: u64) {
@@ -2198,5 +2218,27 @@ mod tests {
         cpu.write_reg(Reg::Lr, RETURN_MAGIC | 1);
         assert_eq!(cpu.run(1, 40).unwrap(), StopReason::Returned);
         assert_eq!(cpu.read_reg(Reg::R0), 10);
+    }
+}
+
+#[cfg(all(test, feature = "perf"))]
+mod history_tests {
+    use super::*;
+
+    /// The fault dump of the measurement build reads this: the jump that left the game at a bad
+    /// address is the last entry.
+    #[test]
+    fn the_last_branch_is_the_one_into_the_bad_address() {
+        let mut mem = GuestMemory::new();
+        // mov r0, #32; bx r0
+        let code = [0x20, 0x00, 0xa0, 0xe3, 0x10, 0xff, 0x2f, 0xe1];
+        let mut bytes = vec![0; 0x1000];
+        bytes[..code.len()].copy_from_slice(&code);
+        mem.map("code", 0x10000, bytes, true).unwrap();
+        let mut cpu = Interpreter::new().unwrap();
+        cpu.reset(&mem).unwrap();
+        let stop = cpu.run(0x10000, 10).unwrap();
+        assert!(matches!(stop, StopReason::MemoryFault { addr: 32, .. }), "{stop:?}");
+        assert_eq!(cpu.branch_history().last(), Some(&(0x10004, 32)));
     }
 }

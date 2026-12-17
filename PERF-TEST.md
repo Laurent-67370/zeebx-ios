@@ -90,3 +90,10 @@ The changes are small and off by default (cargo feature `perf`):
 
 The instrument's own cost is in the CSV (`instrument_pct`): each scope reads the clock twice, and
 the clock cost is measured on the device at startup.
+
+## Crash log (build 5 and later)
+
+When a game fails to open or stops with a fault, the app writes `zeebx-serial.txt` next to the
+other logs (Files → On My iPhone/iPad → Zeebx). It is rewritten each time a game is opened, so
+**send it right after the game that failed**, before opening another one. It holds the system
+calls the game made while starting, the last jumps the CPU took and the code around them.

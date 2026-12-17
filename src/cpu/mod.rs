@@ -142,6 +142,13 @@ pub trait CpuBackend {
     /// stage stayed gray.
     fn mark_dirty(&mut self, _addr: u32, _len: u32) {}
 
+    /// The last branches taken, oldest first, as `(from, to)` with bit 0 set for Thumb. Only the
+    /// interpreter keeps them, and only in the `perf` build: they answer "how did it get to that
+    /// address" when a game jumps somewhere it should not.
+    fn branch_history(&self) -> Vec<(u32, u32)> {
+        Vec::new()
+    }
+
     fn read_mem(&self, addr: u32, buf: &mut [u8]) -> Result<(), CpuError>;
 
     fn write_mem(&mut self, addr: u32, data: &[u8]) -> Result<(), CpuError>;

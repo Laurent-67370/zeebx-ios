@@ -204,6 +204,9 @@ pub struct App {
     perf: Option<perf_report::PerfReport>,
     /// The controller log, in the same build. See [`input_log`].
     input_log: Option<input_log::InputLog>,
+    /// The core's serial capture, in the same build: the API calls and, on a fault, the dump that
+    /// says how the game got there. `Documents/zeebx-serial.txt`, rewritten at each game.
+    serial_path: Option<PathBuf>,
 }
 
 impl App {
@@ -271,6 +274,7 @@ impl App {
             debug_line: CString::default(),
             perf: zeebx::perf::ENABLED.then(|| perf_report::PerfReport::new(documents)),
             input_log: zeebx::perf::ENABLED.then(|| input_log::InputLog::new(documents)),
+            serial_path: zeebx::perf::ENABLED.then(|| documents.join("zeebx-serial.txt")),
             error: CString::default(),
         };
         if let Some(text) = dir_error {

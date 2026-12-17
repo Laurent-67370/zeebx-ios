@@ -3311,7 +3311,9 @@ impl<C: CpuBackend> Machine<C> {
             spin_polls: 0,
             next_vsync_us: 0,
             trace: Vec::new(),
-            tracing: false,
+            // The measurement build traces from the first call: a game that fails before it starts
+            // leaves no other record of what it asked for.
+            tracing: crate::perf::ENABLED,
             trace_filter: None,
             debug_output: Vec::new(),
             debug_index: HashMap::new(),
@@ -3768,6 +3770,9 @@ impl<C: CpuBackend> Machine<C> {
                             self.cpu.read_reg(Reg::Sp),
                             self.nesting
                         ));
+                    }
+                    if crate::perf::ENABLED && self.serial.is_some() {
+                        self.dump_fault(addr, pc, lr);
                     }
                     return Ok(Outcome::Fault { addr, pc, lr });
                 }

@@ -222,6 +222,57 @@ impl<C: CpuBackend> Machine<C> {
         Ok(())
     }
 
+    /// The measurement build's fault dump: registers, the branches that led here, the code around
+    /// them, the stack and the API calls before it. Goes to the serial capture only.
+    pub(super) fn dump_fault(&mut self, addr: u32, pc: u32, lr: u32) {
+        let mut lines = vec![format!(
+            "<fault dump: addr {addr:#010x} pc {pc:#010x} lr {lr:#010x} cpsr {:#010x}>",
+            self.cpu.cpsr()
+        )];
+        let all = [
+            Reg::R0, Reg::R1, Reg::R2, Reg::R3, Reg::R4, Reg::R5, Reg::R6, Reg::R7, Reg::R8,
+            Reg::R9, Reg::R10, Reg::R11, Reg::R12, Reg::Sp, Reg::Lr, Reg::Pc,
+        ];
+        let regs: Vec<String> = all
+            .iter()
+            .enumerate()
+            .map(|(i, reg)| format!("r{i}={:#010x}", self.cpu.read_reg(*reg)))
+            .collect();
+        lines.push(format!("<regs {}>", regs.join(" ")));
+        let history = self.cpu.branch_history();
+        for (from, to) in &history {
+            lines.push(format!("<branch {from:#010x} -> {to:#010x}>"));
+        }
+        let hex = |cpu: &C, start: u32, len: usize| -> String {
+            let mut bytes = vec![0u8; len];
+            match cpu.read_mem(start, &mut bytes) {
+                Ok(()) => bytes.iter().map(|b| format!("{b:02x}")).collect(),
+                Err(_) => "unreadable".to_string(),
+            }
+        };
+        // The code before each of the last branches and before lr: enough to disassemble the
+        // instructions that computed the target.
+        let mut sources: Vec<u32> = history.iter().rev().take(12).map(|(from, _)| *from & !1).collect();
+        sources.push(lr & !1);
+        sources.sort_unstable();
+        sources.dedup();
+        for source in sources {
+            let start = source.saturating_sub(0x40) & !3;
+            lines.push(format!("<code {start:#010x} {}>", hex(&self.cpu, start, 0x50)));
+        }
+        let sp = self.cpu.read_reg(Reg::Sp);
+        lines.push(format!("<stack {sp:#010x} {}>", hex(&self.cpu, sp, 0x100)));
+        for file in self.missing_files() {
+            lines.push(format!("<missing file {file}>"));
+        }
+        for line in self.trace.iter().rev().take(150).rev() {
+            lines.push(format!("<call {}>", line.trim()));
+        }
+        for line in lines {
+            self.log_serial(line);
+        }
+    }
+
     /// Writes **only** to the serial capture, without going through the report.
     ///
     /// Instrumentation — classes created, databases opened, SQL — is tooling, not something the

@@ -27,12 +27,16 @@ impl App {
         zeebx::audio::soundfont::set_effects(self.settings.audio.midi_effects);
         // No GPU: on iOS the frame is the software rasterizer's, painted by UIKit. The core's GL
         // context asks for EGL, and there is none here.
-        let started = Session::start_software_with_storage_installed(
+        let started = Session::start_with_storage_installed_policy(
             path,
             zeebx::DEFAULT_PORTS,
+            self.serial_path.as_deref(),
+            false,
+            None,
             self.settings.z_wheel,
             &self.storage,
             &self.installed,
+            zeebx::audio::MidiBackend::Auto,
         );
         let mut session = match started {
             Ok(session) => session,

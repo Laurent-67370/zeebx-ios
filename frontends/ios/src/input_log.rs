@@ -68,6 +68,9 @@ impl InputLog {
 
     /// A game opened: turns on the core's controller trace and writes a header.
     pub(crate) fn opened(&mut self, session: &mut Session) {
+        // The core traced every call while the game started (it is in the serial capture);
+        // from here on only the controller's.
+        let _ = session.take_trace();
         session.set_trace_filter(Some(TRACE_FILTER.to_string()));
         session.set_tracing(true);
         self.opened = Instant::now();
