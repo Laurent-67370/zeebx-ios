@@ -161,7 +161,9 @@ impl App {
             match self.session.as_ref() {
                 Some(session) if !still && matches!(result, FRAME | AHEAD | RUNNING) => {
                     report.turn(session, started.elapsed());
-                    if !report.screen.is_empty() {
+                    // The CSV is always written; the line on screen follows the same switch as
+                    // the debug panel (Settings → Debug), which is off by default.
+                    if !report.screen.is_empty() && self.settings.debug.overlay {
                         self.debug_line = c_text(&report.screen);
                     }
                 }
