@@ -51,8 +51,15 @@ Tested by [ShyTalk1983](https://github.com/Laurent-67370/zeebx-ios/issues/1) on 
 Every game tested now works on the iPad. The only thing left is Ridge Racer's icon, which shows
 as a grey dot in the game list.
 
+The stable release, [0.8.0-ios.1](https://github.com/Laurent-67370/zeebx-ios/releases/tag/v0.8.0-ios.1),
+was also tested on the iPad and works.
+
+## Upstream status
+
 The interpreter fixes (both) and the comparison tests are proposed upstream in
-[ZeebxTeam/zeebx-emu#154](https://github.com/ZeebxTeam/zeebx-emu/pull/154).
+[ZeebxTeam/zeebx-emu#154](https://github.com/ZeebxTeam/zeebx-emu/pull/154). On the project's
+Discord, Reb from the Zeebx team said they will review it and test it on an iPhone before
+approving it, once they are through the open issues. Not merged yet.
 
 ## What differs from upstream
 
