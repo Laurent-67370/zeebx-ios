@@ -9,7 +9,7 @@ one could be the bottleneck. This build tells us which, on a real device.
 
 ## Install
 
-1. Open the latest **Release** of this repository and download `zeebx-ios-perf.zip`.
+1. Open the [releases](https://github.com/Laurent-67370/zeebx-ios/releases), take the newest **`perf-N` pre-release** (not the "Latest" stable one) and download `zeebx-ios-perf.zip`.
 2. Unzip it and install `zeebx-ios.ipa` with AltStore or SideStore, as you would the normal Zeebx
    IPA. It has the same bundle identifier, so it **replaces** an installed Zeebx. Your ROMs, saves
    and settings stay.

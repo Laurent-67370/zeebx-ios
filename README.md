@@ -8,7 +8,7 @@
 
 ## Download
 
-**[Latest release](https://github.com/Laurent-67370/zeebx-ios-perf/releases/latest)**:
+**[Latest release](https://github.com/Laurent-67370/zeebx-ios/releases/latest)**:
 `zeebx-ios.zip` holds the `.ipa` for AltStore/SideStore. It has the same bundle identifier as
 Zeebx and replaces it; games, saves and settings are kept. What changed:
 [IOS-RELEASE-NOTES.md](IOS-RELEASE-NOTES.md).
@@ -23,16 +23,16 @@ and which logs to send: [PERF-TEST.md](PERF-TEST.md).
 
 | Build | What it adds |
 |---|---|
-| [perf-2](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-2) | Time measurement: CPU, BREW calls, drawing, display (`zeebx-perf.csv`) |
-| [perf-3](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-3) | Controller log (`zeebx-input.txt`) |
-| [perf-4](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-4) | Fixes in the ARM interpreter, found by comparing it with Dynarmic |
-| [perf-5](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-5) | Crash log (`zeebx-serial.txt`) |
-| [perf-7](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-7) | Fix for Thumb `BL`, found with the crash log: Resident Evil 4 starts |
-| [perf-8](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-8) | The measurement line follows Settings → Debug → "Show the panel while playing" (off by default) |
+| [perf-2](https://github.com/Laurent-67370/zeebx-ios/releases/tag/perf-2) | Time measurement: CPU, BREW calls, drawing, display (`zeebx-perf.csv`) |
+| [perf-3](https://github.com/Laurent-67370/zeebx-ios/releases/tag/perf-3) | Controller log (`zeebx-input.txt`) |
+| [perf-4](https://github.com/Laurent-67370/zeebx-ios/releases/tag/perf-4) | Fixes in the ARM interpreter, found by comparing it with Dynarmic |
+| [perf-5](https://github.com/Laurent-67370/zeebx-ios/releases/tag/perf-5) | Crash log (`zeebx-serial.txt`) |
+| [perf-7](https://github.com/Laurent-67370/zeebx-ios/releases/tag/perf-7) | Fix for Thumb `BL`, found with the crash log: Resident Evil 4 starts |
+| [perf-8](https://github.com/Laurent-67370/zeebx-ios/releases/tag/perf-8) | The measurement line follows Settings → Debug → "Show the panel while playing" (off by default) |
 
 ## What was found
 
-Tested by [ShyTalk1983](https://github.com/Laurent-67370/zeebx-ios-perf/issues/1) on an iPad
+Tested by [ShyTalk1983](https://github.com/Laurent-67370/zeebx-ios/issues/1) on an iPad
 (`iPad17,3`, iOS 27):
 
 - **Speed is fine on that iPad.** Every game tested runs at 100% console speed once in game; the
