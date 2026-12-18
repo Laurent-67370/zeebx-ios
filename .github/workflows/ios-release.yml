@@ -1,0 +1,51 @@
+# The stable iOS build of this fork: the same app as Zeebx 0.8.0 for iOS, with the CPU fixes of
+# ZeebxTeam/zeebx-emu#154 and without the measurement build's logs.
+#
+# Pushing a tag `v*-ios.*` (e.g. `v0.8.0-ios.1`) builds the device IPA and the simulator app and
+# publishes them as the repository's latest release. The notes come from IOS-RELEASE-NOTES.md.
+
+name: ios-release
+
+on:
+  push:
+    tags: ['v*-ios.*']
+
+permissions:
+  contents: write
+
+jobs:
+  app:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ios-release
+
+      - name: Simulator
+        run: frontends/ios/build.sh --app
+
+      - name: Device
+        run: frontends/ios/build.sh --app-device
+
+      - name: Package
+        run: frontends/ios/build.sh --package
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          gh release create "$tag" \
+            frontends/ios/build/zeebx-ios.zip \
+            frontends/ios/build/zeebx-ios-simulator.zip \
+            --title "Zeebx for iOS ${tag#v}" \
+            --notes-file IOS-RELEASE-NOTES.md \
+            --latest

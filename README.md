@@ -1,20 +1,25 @@
-# Zeebx — iOS test builds
+# Zeebx for iOS — with CPU fixes
 
-> **This is not the official Zeebx repository.** It is a test fork of
-> [ZeebxTeam/zeebx-emu](https://github.com/ZeebxTeam/zeebx-emu), made to find out why the iOS
-> version was slower and buggier than the desktop one. Use the official releases for normal play.
-> The original README follows [below](#zeebx).
+> **This is not the official Zeebx repository.** It is a fork of
+> [ZeebxTeam/zeebx-emu](https://github.com/ZeebxTeam/zeebx-emu) with fixes that make Resident
+> Evil 4, Quake 2, Quake and Ridge Racer work on iPhone and iPad. The fixes have been sent to the
+> Zeebx team ([#154](https://github.com/ZeebxTeam/zeebx-emu/pull/154)): once an official release
+> includes them, use the official one. The original README follows [below](#zeebx).
 
 ## Download
 
-Every push to `main` builds the iOS app on GitHub Actions and publishes it in the
-[releases](https://github.com/Laurent-67370/zeebx-ios-perf/releases): `zeebx-ios-perf.zip` holds
-the `.ipa` for AltStore/SideStore, `zeebx-ios-perf-simulator.zip` the Simulator app. The `.ipa`
-has the same bundle identifier as Zeebx and replaces it; ROMs and saves are kept.
+**[Latest release](https://github.com/Laurent-67370/zeebx-ios-perf/releases/latest)**:
+`zeebx-ios.zip` holds the `.ipa` for AltStore/SideStore. It has the same bundle identifier as
+Zeebx and replaces it; games, saves and settings are kept. What changed:
+[IOS-RELEASE-NOTES.md](IOS-RELEASE-NOTES.md).
 
-How to install, what to test and which logs to send: [PERF-TEST.md](PERF-TEST.md).
+### Test builds
 
-## Builds
+The `perf-N` pre-releases are the builds used to find these bugs: the same app plus time
+measurements, a controller log and a crash log. Every push to `main` makes one. How to test them
+and which logs to send: [PERF-TEST.md](PERF-TEST.md).
+
+## Test builds history
 
 | Build | What it adds |
 |---|---|
@@ -54,7 +59,8 @@ The interpreter fixes (both) and the comparison tests are proposed upstream in
 - `src/perf.rs` and its calls, behind the `perf` Cargo feature: off in normal builds, at no cost.
 - `src/cpu/differential.rs`: the interpreter-vs-Dynarmic test, plus the interpreter fixes.
 - `frontends/ios/src/perf_report.rs` and `input_log.rs`: the measurement and controller logs.
-- `.github/workflows/ios-perf.yml`: the iOS build. The other upstream workflows were removed here
+- `.github/workflows/ios-perf.yml`: the test builds; `ios-release.yml`: the stable build, from a
+  `v*-ios.*` tag. The other upstream workflows were removed here
   only, so they do not run for nothing.
 
 Same license as Zeebx: GPL-2.0-or-later.
