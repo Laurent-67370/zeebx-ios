@@ -22,6 +22,8 @@ How to install, what to test and which logs to send: [PERF-TEST.md](PERF-TEST.md
 | [perf-3](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-3) | Controller log (`zeebx-input.txt`) |
 | [perf-4](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-4) | Fixes in the ARM interpreter, found by comparing it with Dynarmic |
 | [perf-5](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-5) | Crash log (`zeebx-serial.txt`) |
+| [perf-7](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-7) | Fix for Thumb `BL`, found with the crash log: Resident Evil 4 starts |
+| [perf-8](https://github.com/Laurent-67370/zeebx-ios-perf/releases/tag/perf-8) | The measurement line follows Settings → Debug → "Show the panel while playing" (off by default) |
 
 ## What was found
 
@@ -35,10 +37,16 @@ Tested by [ShyTalk1983](https://github.com/Laurent-67370/zeebx-ios-perf/issues/1
   own ARM interpreter. Compared instruction by instruction with Dynarmic, it got DSP multiplies,
   saturating arithmetic and SSAT/USAT wrong and lacked about thirty ARMv6 instructions. Fixed in
   build 4: **Quake 2** (black level), **Quake** and **Ridge Racer** (controls) now work.
-- **Resident Evil 4** still stops before starting (`Fault { addr: 32, pc: 32 }`). Build 5 logs
-  what leads to it.
+- **Resident Evil 4 now works** (build 7). It stopped before starting with
+  `Fault { addr: 32, pc: 32 }`. Build 5's crash log showed why: the interpreter's Thumb `BL`
+  aligned its base, which only `BLX` should do, so every `BL` whose first half sat at an address
+  ending in 2 landed two bytes early. RE4 calls through a `__call_via_r7` veneer, landed on the
+  `bx r6` just before it, and r6 held 32.
 
-The interpreter fixes and the comparison test are proposed upstream in
+Every game tested now works on the iPad. The only thing left is Ridge Racer's icon, which shows
+as a grey dot in the game list.
+
+The interpreter fixes (both) and the comparison tests are proposed upstream in
 [ZeebxTeam/zeebx-emu#154](https://github.com/ZeebxTeam/zeebx-emu/pull/154).
 
 ## What differs from upstream
