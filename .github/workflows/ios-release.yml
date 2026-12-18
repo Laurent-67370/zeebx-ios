@@ -1,14 +1,16 @@
 # The stable iOS build of this fork: the same app as Zeebx 0.8.0 for iOS, with the CPU fixes of
 # ZeebxTeam/zeebx-emu#154 and without the measurement build's logs.
 #
-# Pushing a tag `v*-ios.*` (e.g. `v0.8.0-ios.1`) builds the device IPA and the simulator app and
-# publishes them as the repository's latest release. The notes come from IOS-RELEASE-NOTES.md.
+# A push to the `release` branch builds the device IPA and the simulator app and publishes them as
+# the repository's latest release, tagged `v` + the version in IOS-VERSION (e.g. `v0.8.0-ios.1`).
+# The notes come from IOS-RELEASE-NOTES.md. A version that is already released is not built
+# again: bump IOS-VERSION to publish a new one.
 
 name: ios-release
 
 on:
   push:
-    tags: ['v*-ios.*']
+    branches: [release]
 
 permissions:
   contents: write
@@ -20,32 +22,54 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-ios,aarch64-apple-ios-sim
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: ios-release
-
-      - name: Simulator
-        run: frontends/ios/build.sh --app
-
-      - name: Device
-        run: frontends/ios/build.sh --app-device
-
-      - name: Package
-        run: frontends/ios/build.sh --package
-
-      - name: Release
+      - name: Version
+        id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
+          tag="v$(tr -d '[:space:]' < IOS-VERSION)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "$tag is already released: bump IOS-VERSION for a new one."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.version.outputs.skip == 'false'
+        with:
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - uses: Swatinem/rust-cache@v2
+        if: steps.version.outputs.skip == 'false'
+        with:
+          key: ios-release
+
+      - name: Simulator
+        if: steps.version.outputs.skip == 'false'
+        run: frontends/ios/build.sh --app
+
+      - name: Device
+        if: steps.version.outputs.skip == 'false'
+        run: frontends/ios/build.sh --app-device
+
+      - name: Package
+        if: steps.version.outputs.skip == 'false'
+        run: frontends/ios/build.sh --package
+
+      - name: Release
+        if: steps.version.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${{ steps.version.outputs.tag }}"
           gh release create "$tag" \
             frontends/ios/build/zeebx-ios.zip \
             frontends/ios/build/zeebx-ios-simulator.zip \
             --title "Zeebx for iOS ${tag#v}" \
             --notes-file IOS-RELEASE-NOTES.md \
+            --target "${GITHUB_SHA}" \
             --latest

@@ -59,8 +59,8 @@ The interpreter fixes (both) and the comparison tests are proposed upstream in
 - `src/perf.rs` and its calls, behind the `perf` Cargo feature: off in normal builds, at no cost.
 - `src/cpu/differential.rs`: the interpreter-vs-Dynarmic test, plus the interpreter fixes.
 - `frontends/ios/src/perf_report.rs` and `input_log.rs`: the measurement and controller logs.
-- `.github/workflows/ios-perf.yml`: the test builds; `ios-release.yml`: the stable build, from a
-  `v*-ios.*` tag. The other upstream workflows were removed here
+- `.github/workflows/ios-perf.yml`: the test builds; `ios-release.yml`: the stable build, from the
+  `release` branch, versioned by `IOS-VERSION`. The other upstream workflows were removed here
   only, so they do not run for nothing.
 
 Same license as Zeebx: GPL-2.0-or-later.
