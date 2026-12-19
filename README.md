@@ -61,6 +61,11 @@ The interpreter fixes (both) and the comparison tests are proposed upstream in
 Discord, Reb from the Zeebx team said they will review it and test it on an iPhone before
 approving it, once they are through the open issues. Not merged yet.
 
+## Other iOS notes
+
+- [PS1 light-gun games with a mouse in RetroArch](docs/ios-notes/retroarch-lightgun.md): not Zeebx,
+  but tested on iPad alongside it. It works in Time Crisis, with a few quirks.
+
 ## What differs from upstream
 
 - `src/perf.rs` and its calls, behind the `perf` Cargo feature: off in normal builds, at no cost.
