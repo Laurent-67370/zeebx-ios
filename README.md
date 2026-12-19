@@ -64,7 +64,7 @@ approving it, once they are through the open issues. Not merged yet.
 ## Other iOS notes
 
 - [PS1 light-gun games with a mouse in RetroArch](docs/ios-notes/retroarch-lightgun.md): not Zeebx,
-  but tested on iPad alongside it. It works in Time Crisis, with a few quirks.
+  but tested on iPad alongside it. Works in Time Crisis with PCSX ReARMed and mouse grab; NES Zapper games only partly.
 
 ## What differs from upstream
 

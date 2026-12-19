@@ -11,15 +11,20 @@ Tested by [ShyTalk1983](https://github.com/Laurent-67370/zeebx-ios/issues/1) wit
 mouse. To set it up: load the game, then Quick Menu → Controls → Port 1 Controls → Device Type:
 GunCon.
 
-## Quirks seen, and settings to try
+## Settings that fixed the quirks
 
-These suggestions have **not been tested yet**.
+Confirmed by the tester on iPad:
 
-| Quirk | What to try |
+| Quirk | Fix |
 |---|---|
-| After calibration, the crosshair drifts past the aim towards the left and right edges | Settings → Video → Scaling: Aspect Ratio "Core provided", Integer Scale off; overscan cropping off in the core options. PCSX ReARMed has GunCon adjust and ratio options for X and Y in its core options. |
-| The right mouse button does not hide/reload | Time Crisis hides with a GunCon side button: Settings → Input → Port 1 Controls, bind "Gun Aux A" (or "Aux B") to the right mouse button. |
-| Moving the mouse to the bottom of the screen brings up the iPadOS Dock | RetroArch's "Grab Mouse" hotkey (Settings → Input → Hotkeys); otherwise Guided Access (Settings → Accessibility) keeps the iPad in the app. |
+| The crosshair drifted from the aim | Use the **PCSX ReARMed** core, and turn on RetroArch's **auto mouse grab** and **game mode**: the cursor stays where you aim. |
+| The right mouse button did not hide/reload | Bind the GunCon side button to the right mouse button. It only worked when set in RetroArch's **main input settings** (Settings → Input → Port 1 Controls), not in the per-game controls. |
+| The iPadOS Dock popped up at the bottom of the screen | Fixed by the same mouse grab. |
 
-Other cores tried did not get past the calibration screen, though they have crosshair offset
-options.
+Two general tips: core option changes may need a game restart (Quick Menu → Restart), and binds
+set in the Quick Menu are lost on quit unless saved (Quick Menu → Controls → Save Game Remap File).
+
+## NES Zapper games (Duck Hunt)
+
+Partly working. Depending on the NES core, the cursor moves too fast, only moves left and right,
+or moves fine but left click doesn't shoot. The "too fast" core is playable. Not looked into further.
